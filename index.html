@@ -314,17 +314,23 @@ const dec=h=>new TextDecoder().decode(Uint8Array.from(h.match(/../g),b=>parseInt
 const Q={a:['','\u0306','\u0302'],e:['','\u0302'],i:[''],o:['','\u0302','\u031b'],u:['','\u031b'],y:['']},T=['','\u0300','\u0309','\u0303','\u0301','\u0323'];
 const opts=b=>b==='d'?['d','đ']:Q[b]?Q[b].flatMap(q=>T.map(t=>(b+q+t).normalize('NFC'))):[b];
 const base=c=>c==='đ'?'d':c.normalize('NFD')[0];
-function slug(nm){const w=nm.normalize('NFC').trim().split(/\s+/);let v=0n,out=[];
-  for(const x of w){let o='';for(const[i,c]of[...x].entries()){const l=c.toLowerCase(),b=base(l),O=opts(b),k=O.indexOf(l);if(!/^[a-z0-9]$/.test(b)||k<0||(i&&c!==l))return'm-'+enc(nm);if(!i)v=v*2n+(c!==l?1n:0n);v=v*BigInt(O.length)+BigInt(k);o+=b}out.push(o)}
-  return'moi-'+out.join('-')+'-'+v.toString(36)}
+function slug(nm){const w=nm.normalize('NFC').trim().split(/\s+/);let v=0n,B=0n,out=[],up=0;
+  for(const x of w){let o='';for(const[i,c]of[...x].entries()){const l=c.toLowerCase(),b=base(l),O=opts(b),k=O.indexOf(l);if(!/^[a-z0-9]$/.test(b)||k<0||(i&&c!==l))return'm-'+enc(nm);if(!i){const u=c!==l;B=B*2n+(u?1n:0n);up+=u}v=v*BigInt(O.length)+BigInt(k);o+=b}out.push(o)}
+  const c=up===w.length?v*3n:up===0?v*3n+1n:((v<<BigInt(w.length))+B)*3n+2n;
+  return/^(m|moi|tao)$/.test(out[0])?'m-'+enc(nm):out.join('-')+'-'+c.toString(36)}
 function unslug(h){const p=h.split('-'),code=p.pop();let v=0n;for(const c of code)v=v*36n+BigInt(parseInt(c,36));
+  const md=v%3n;v/=3n;let B=md===0n?-1n:0n;if(md===2n){const n=BigInt(p.length);B=v&((1n<<n)-1n);v>>=n}
+  const R=[];for(const x of p.reverse()){let o='';for(const b of[...x].reverse()){const O=opts(b),n=BigInt(O.length);o=O[Number(v%n)]+o;v/=n}R.unshift(B&1n?o[0].toUpperCase()+o.slice(1):o);B>>=1n}
+  return v?'':R.join(' ')}
+function unslugOld(h){const p=h.split('-'),code=p.pop();let v=0n;for(const c of code)v=v*36n+BigInt(parseInt(c,36));
   const L=[];p.forEach(x=>[...x].forEach((b,i)=>L.push([b,i===0])));const R=[];
   for(const[b,f]of L.reverse()){const O=opts(b),n=BigInt(O.length);let c=O[Number(v%n)];v/=n;if(f){if(v%2n)c=c.toUpperCase();v/=2n;c=' '+c}R.unshift(c)}
   return v?'':R.join('').trim()}
 let name='';
-function read(){const m=/^#m-([0-9a-f]+)$/.exec(location.hash),q=/^#moi-([a-z0-9-]+-[a-z0-9]+)$/i.exec(location.hash);
+function read(){const m=/^#m-([0-9a-f]+)$/.exec(location.hash),q=/^#moi-([a-z0-9-]+-[a-z0-9]+)$/i.exec(location.hash),z=/^#([a-z0-9]+(?:-[a-z0-9]+)+)$/i.exec(location.hash);
   if(m){try{name=dec(m[1]).slice(0,60)}catch(e){}}
-  else if(q)name=unslug(q[1].toLowerCase()).slice(0,60);
+  else if(q)name=unslugOld(q[1].toLowerCase()).slice(0,60);
+  else if(z&&z[1]!=='tao-link')name=unslug(z[1].toLowerCase()).slice(0,60);
   else if(!location.hash)name='';
   document.documentElement.classList.toggle('guest',!!name);
   all('[data-n]').forEach(e=>{e.dataset.d??=e.textContent;e.textContent=name||e.dataset.d});
