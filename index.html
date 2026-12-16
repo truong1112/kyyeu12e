@@ -310,9 +310,21 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // tên nằm (đã mã hoá) trong link của từng người, không có danh sách nào trong trang
 const enc=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const dec=h=>new TextDecoder().decode(Uint8Array.from(h.match(/../g),b=>parseInt(b,16)));
+// link dạng đọc được: #moi-vu-pham-uyen-chi-xxxxx (đuôi ngắn giữ dấu và chữ hoa)
+const Q={a:['','\u0306','\u0302'],e:['','\u0302'],i:[''],o:['','\u0302','\u031b'],u:['','\u031b'],y:['']},T=['','\u0300','\u0309','\u0303','\u0301','\u0323'];
+const opts=b=>b==='d'?['d','đ']:Q[b]?Q[b].flatMap(q=>T.map(t=>(b+q+t).normalize('NFC'))):[b];
+const base=c=>c==='đ'?'d':c.normalize('NFD')[0];
+function slug(nm){const w=nm.normalize('NFC').trim().split(/\s+/);let v=0n,out=[];
+  for(const x of w){let o='';for(const[i,c]of[...x].entries()){const l=c.toLowerCase(),b=base(l),O=opts(b),k=O.indexOf(l);if(!/^[a-z0-9]$/.test(b)||k<0||(i&&c!==l))return'm-'+enc(nm);if(!i)v=v*2n+(c!==l?1n:0n);v=v*BigInt(O.length)+BigInt(k);o+=b}out.push(o)}
+  return'moi-'+out.join('-')+'-'+v.toString(36)}
+function unslug(h){const p=h.split('-'),code=p.pop();let v=0n;for(const c of code)v=v*36n+BigInt(parseInt(c,36));
+  const L=[];p.forEach(x=>[...x].forEach((b,i)=>L.push([b,i===0])));const R=[];
+  for(const[b,f]of L.reverse()){const O=opts(b),n=BigInt(O.length);let c=O[Number(v%n)];v/=n;if(f){if(v%2n)c=c.toUpperCase();v/=2n;c=' '+c}R.unshift(c)}
+  return v?'':R.join('').trim()}
 let name='';
-function read(){const m=/^#m-([0-9a-f]+)$/.exec(location.hash);
+function read(){const m=/^#m-([0-9a-f]+)$/.exec(location.hash),q=/^#moi-([a-z0-9-]+-[a-z0-9]+)$/i.exec(location.hash);
   if(m){try{name=dec(m[1]).slice(0,60)}catch(e){}}
+  else if(q)name=unslug(q[1].toLowerCase()).slice(0,60);
   else if(!location.hash)name='';
   document.documentElement.classList.toggle('guest',!!name);
   all('[data-n]').forEach(e=>{e.dataset.d??=e.textContent;e.textContent=name||e.dataset.d});
@@ -376,8 +388,8 @@ $('#mates').innerHTML=[2,17,68,84].map((l,i)=>`<img class="mate" alt="" style="l
 const framed=window.top!==window;
 function maker(){if(!$('#base').value)$('#base').value=(!framed&&/^http/.test(location.protocol))?location.href.split('#')[0]:WEB;$('#make').showModal();links()}
 function links(){const b=$('#base').value.trim().split('#')[0],ns=[...new Set($('#names').value.split('\n').map(s=>s.trim().slice(0,60)).filter(Boolean))],box=$('#list');box.textContent='';
-  for(const n of ns){const u=b+'#m-'+enc(n),d=document.createElement('div'),t=document.createElement('b'),r=document.createElement('span'),a=document.createElement('a'),q=document.createElement('button');
-    t.textContent=n;a.textContent='Xem thử';a.href='#m-'+enc(n);a.onclick=e=>{e.preventDefault();$('#make').close();location.hash='m-'+enc(n);replay()};
+  for(const n of ns){const u=b+'#'+slug(n),d=document.createElement('div'),t=document.createElement('b'),r=document.createElement('span'),a=document.createElement('a'),q=document.createElement('button');
+    t.textContent=n;a.textContent='Xem thử';a.href='#'+slug(n);a.onclick=e=>{e.preventDefault();$('#make').close();location.hash=slug(n);replay()};
     q.textContent='Chép link';q.onclick=async()=>{if(!b){$('#base').focus();$('#hint').textContent='Dán link web của bạn vào đây trước nhé.';return}
       if(await copy(u)){q.textContent='Đã chép!';setTimeout(()=>q.textContent='Chép link',1600)}else{let i=d.nextElementSibling;if(!i||i.tagName!=='INPUT'){i=document.createElement('input');i.readOnly=true;i.setAttribute('aria-label','Link của '+n);d.after(i)}i.value=u;i.select()}};
     r.append(a,q);d.append(t,r);box.append(d)}}
