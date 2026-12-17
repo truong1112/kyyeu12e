@@ -427,4 +427,19 @@ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){S.
   ['click','touchend','pointerup'].forEach(function(ev){document.addEventListener(ev,function(){ if(!daBat && !tuDung && cur.paused){ play(); } },true);});
 })();
 </script>
+<script id="theo-doi">
+(function(){
+  var URL_GHI='https://script.google.com/macros/s/AKfycbzUd1XuluZHalC78SWmmFU73hwCyLozV8O18hkyszR4qcv9DyZMq8Fy44Onr8oXUEaz/exec';
+  if(!URL_GHI||URL_GHI.indexOf('__')===0)return;
+  setTimeout(function(){
+    try{
+      if(/[?&]test\b/.test(location.search))return;
+      var h=location.hash; if(!h||h==='#tao-link'||h.length<3)return;
+      var ten=(document.querySelector('.who [data-n]')||{}).textContent||'';
+      var k='daGhi:'+h; try{ if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1'); }catch(e){}
+      new Image().src=URL_GHI+'?ten='+encodeURIComponent(ten)+'&id='+encodeURIComponent(h.slice(1))+'&t='+Date.now();
+    }catch(e){}
+  },1500);
+})();
+</script>
 </body></html>
