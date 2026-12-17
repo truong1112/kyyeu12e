@@ -413,18 +413,18 @@ const ro=new ResizeObserver(()=>$('.stage').style.setProperty('--ch',$('#mail').
 $('.down').onclick=e=>{e.preventDefault();$('#ngai').scrollIntoView()};
 const S=[...all('main section, body > section')].filter(s=>s.id!=='thu');$('#dots').innerHTML=S.map(()=>'<i></i>').join('');let tossed=false;
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){S.forEach((s,i)=>$('#dots').children[i].classList.toggle('on',s===e.target));e.target.classList.add('in2');if(e.target.matches('.grad')&&!tossed){tossed=true;setTimeout(toss,500)}}},{rootMargin:'-50% 0px -49% 0px'});S.forEach(s=>io.observe(s));
-}</script><audio id="bai" src="daylight.mp3" preload="auto"></audio><audio id="bai2" src="phu.mp3" loop preload="auto"></audio>
+}</script><audio id="bai" src="nhac.mp3" preload="auto"></audio><audio id="bai2" src="phu.mp3" loop preload="auto"></audio>
 <button id="nhac" type="button" aria-label="Bật tắt nhạc"><span class="dia"></span><span class="ten">Daylight · Taylor Swift</span></button>
 <script id="music-js">
 (function(){
   var A=document.getElementById('bai'),B=document.getElementById('bai2'),b=document.getElementById('nhac'),t=b.querySelector('.ten'),cur=A,tuDung=false,daBat=false;
   var TEN={bai:'Daylight · Taylor Swift',bai2:'Có hẹn với thanh xuân · SUNI, Hoàng Dũng, GREY D, Orange, tlinh'};
-  function play(){ t.textContent=TEN[cur.id]; cur.play().then(function(){b.classList.add('dang');}).catch(function(){}); }
+  function play(){ t.textContent=TEN[cur.id]; cur.play().then(function(){daBat=true;b.classList.add('dang');}).catch(function(){}); }
   function stop(){ cur.pause(); b.classList.remove('dang'); }
   A.addEventListener('ended',function(){ cur=B; B.currentTime=0; if(!tuDung) play(); });
-  b.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
-  b.addEventListener('click',function(){ if(cur.paused){ tuDung=false; play(); } else { tuDung=true; stop(); } });
-  document.addEventListener('pointerdown',function(){ if(!daBat && !tuDung){ daBat=true; play(); } });
+  
+  b.addEventListener('click',function(e){ e.stopPropagation(); if(cur.paused){ tuDung=false; play(); } else { tuDung=true; stop(); } });
+  ['click','touchend','pointerup'].forEach(function(ev){document.addEventListener(ev,function(){ if(!daBat && !tuDung && cur.paused){ play(); } },true);});
 })();
 </script>
 </body></html>
