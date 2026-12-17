@@ -391,7 +391,7 @@ $('#yes').onclick=()=>{$('#told').textContent='';
   const go=()=>{burst(innerWidth*.1,innerHeight*.75,45,0,20);burst(innerWidth*.9,innerHeight*.75,45,0,20);burst(innerWidth/2,innerHeight*.8,8,'cap',22)};go();clearInterval(rain);let i=0;rain=setInterval(()=>{if(++i>5)clearInterval(rain);else go()},900)};
 $('#party').onclose=()=>{clearInterval(rain);document.body.append(cv)};$('#bye').onclick=()=>{$('#party').close();$('#thiep').scrollIntoView()};
 $('#way').onclick=()=>{$('#party').close();$('#duong').scrollIntoView()};$('.next').onclick=e=>{e.preventDefault();$('#duong').scrollIntoView()};
-$('#tell').onclick=async()=>{const t=sign()+'Kỷ yếu 12E 8h30 thứ 7, 2/1/2027 mình sẽ đi nhé! ✅';if(navigator.share){try{await navigator.share({title:'Xác nhận kỷ yếu 12E',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}$('#told').textContent=await copy(t)?'Đã chép! Dán vào tin nhắn gửi mình nha.':'Nhắn mình câu này nha: “'+t+'”'};
+$('#tell').onclick=async()=>{const t=sign()+'Kỷ yếu 12E 8h30 thứ 7, 2/1/2027 mình sẽ đi nhé! ✅';if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Xác nhận kỷ yếu 12E',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}$('#told').textContent=await copy(t)?'Đã chép! Dán vào tin nhắn gửi mình nha.':'Nhắn mình câu này nha: “'+t+'”'};
 $('#no').onclick=async()=>{no++;const y=$('#yes');y.style.setProperty('--s',Math.min(1+no*.22,2.1));
   const L=['Ơ… bấm lại thử xem, nút kia to hơn rồi đó.','Suy nghĩ lại đi mà!','Nút vàng đẹp hơn nhiều nha…','Mình đang che mặt khóc nè.'];
   if(no<=L.length)$('#note').textContent=L[no-1];
