@@ -32,8 +32,8 @@ button:hover,.btn:hover{transform:translateY(-3px) rotate(-1deg)}button:active{t
 .bare,.bare:hover,.bare:active{background:none;box-shadow:none;padding:0;min-height:0;border-radius:0;display:block;transform:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-#nhac{position:fixed;right:12px;bottom:12px;z-index:9999;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:0;background:rgba(40,30,40,.78);color:#fff;font:600 13px/1.2 Nunito,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer;max-width:70vw}
-#nhac .dia{position:relative;width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:radial-gradient(circle,#ff7fa8 0 9px,#1a1a1a 10px 14px,#2b2b2b 15px 100%);box-shadow:0 0 0 2px #111 inset}
+#nhac{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;border:0;background:rgba(40,30,40,.55);color:#fff;font:600 11px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;max-width:60vw;opacity:.9}
+#nhac .dia{position:relative;width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:radial-gradient(circle,#ff7fa8 0 9px,#1a1a1a 10px 14px,#2b2b2b 15px 100%);box-shadow:0 0 0 2px #111 inset}
 #nhac .dia:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
 #nhac.dang .dia{animation:quay 3s linear infinite}
 #nhac .ten{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -387,14 +387,11 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catc
 const sign=()=>name?name+' đây! ':'';
 let no=0,rain=0;
 $('#yes').onclick=()=>{$('#told').textContent='';
-  const xn=sign()+'Kỷ yếu 12E 8h30 thứ 7, 2/1/2027 mình sẽ đi nhé! ✅';
-  if(navigator.share){navigator.share({title:'Xác nhận kỷ yếu 12E',text:xn}).catch(()=>{});}
-  else{copy(xn).then(ok=>{$('#told').textContent=ok?'Đã chép xác nhận! Dán gửi mình nha.':'Nhắn mình câu này nha: “'+xn+'”'})}
   $('#party').showModal();$('#party').append(cv);
   const go=()=>{burst(innerWidth*.1,innerHeight*.75,45,0,20);burst(innerWidth*.9,innerHeight*.75,45,0,20);burst(innerWidth/2,innerHeight*.8,8,'cap',22)};go();clearInterval(rain);let i=0;rain=setInterval(()=>{if(++i>5)clearInterval(rain);else go()},900)};
 $('#party').onclose=()=>{clearInterval(rain);document.body.append(cv)};$('#bye').onclick=()=>{$('#party').close();$('#thiep').scrollIntoView()};
 $('#way').onclick=()=>{$('#party').close();$('#duong').scrollIntoView()};$('.next').onclick=e=>{e.preventDefault();$('#duong').scrollIntoView()};
-$('#tell').onclick=async()=>{const t=sign()+'Kỷ yếu 12E 8h30 thứ 7, 2/1/2027 mình sẽ đi nhé! ✅';$('#told').textContent=await copy(t)?'Đã chép! Dán vào tin nhắn gửi mình nha.':'Nhắn mình câu này nha: “'+t+'”'};
+$('#tell').onclick=async()=>{const t=sign()+'Kỷ yếu 12E 8h30 thứ 7, 2/1/2027 mình sẽ đi nhé! ✅';if(navigator.share){try{await navigator.share({title:'Xác nhận kỷ yếu 12E',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}$('#told').textContent=await copy(t)?'Đã chép! Dán vào tin nhắn gửi mình nha.':'Nhắn mình câu này nha: “'+t+'”'};
 $('#no').onclick=async()=>{no++;const y=$('#yes');y.style.setProperty('--s',Math.min(1+no*.22,2.1));
   const L=['Ơ… bấm lại thử xem, nút kia to hơn rồi đó.','Suy nghĩ lại đi mà!','Nút vàng đẹp hơn nhiều nha…','Mình đang che mặt khóc nè.'];
   if(no<=L.length)$('#note').textContent=L[no-1];
@@ -417,7 +414,7 @@ $('.down').onclick=e=>{e.preventDefault();$('#ngai').scrollIntoView()};
 const S=[...all('main section, body > section')].filter(s=>s.id!=='thu');$('#dots').innerHTML=S.map(()=>'<i></i>').join('');let tossed=false;
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){S.forEach((s,i)=>$('#dots').children[i].classList.toggle('on',s===e.target));e.target.classList.add('in2');if(e.target.matches('.grad')&&!tossed){tossed=true;setTimeout(toss,500)}}},{rootMargin:'-50% 0px -49% 0px'});S.forEach(s=>io.observe(s));
 }</script><audio id="bai" src="nhac.mp3" loop preload="auto"></audio>
-<button id="nhac" type="button" aria-label="Bật tắt nhạc"><span class="dia"></span><span class="ten">Daylight · Taylor Swift</span></button>
+<button id="nhac" type="button" aria-label="Bật tắt nhạc"><span class="dia"></span><span class="ten">Daylight</span></button>
 <script id="music-js">
 (function(){
   var a=document.getElementById('bai'),b=document.getElementById('nhac'),tuDung=false,daBat=false;
